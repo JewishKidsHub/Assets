@@ -6,7 +6,7 @@ window.CLOUD_CONFIG = {
     projectId: "chores-1a540"
   },
   // The GitHub repo the files are saved in. Make a new PUBLIC repo for this and put its details here.
-  github: { owner: "YOUR_GITHUB_USERNAME", repo: "YOUR_REPO_NAME", branch: "main" },
+  github: { owner: "JewishKidsHub", repo: "Assets", branch: "main" },
   // Optional: public address of that repo if you publish it as a website. Leave out to use GitHub's own file address.
   // cdn: "https://YOUR_GITHUB_USERNAME.github.io/YOUR_REPO_NAME/",
   folder: "cloud",        // folder inside the repo
