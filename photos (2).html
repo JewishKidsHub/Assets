@@ -1,0 +1,584 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>JKH Photos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#FFFBF0;--panel:#fff;--fg:#2b2118;--fg2:#7a6a58;--line:#eadfc8;--primary:#FF9900;--secondary:#FFD24D;--accent:#F9681F;--sel:#FFF0CC;--danger:#c0392b;--tile:#f3ead6}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font-family:Nunito,system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--fg)}
+h1,h2,h3,.logo,.nav,.day{font-family:Fredoka,Nunito,system-ui,sans-serif}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+svg{width:22px;height:22px;fill:currentColor;flex:none}
+.hidden{display:none!important}
+
+#app{display:grid;grid-template-columns:240px 1fr;grid-template-rows:62px 1fr;height:100%}
+header{grid-column:1/3;display:flex;align-items:center;gap:12px;padding:0 16px;background:var(--panel);border-bottom:3px solid var(--primary)}
+.logo{width:208px;display:flex;align-items:center;gap:10px;font-size:1.35rem;font-weight:600;color:var(--accent)}
+.logo i{width:30px;height:30px;border-radius:9px;background:var(--primary);display:flex;align-items:center;justify-content:center;color:#fff}
+.logo i svg{width:20px;height:20px}
+#menuBtn{display:none;padding:6px}
+#search{flex:1;max-width:640px;background:var(--bg);border:1px solid var(--line);border-radius:22px;padding:10px 18px;font:inherit;color:var(--fg);outline:none}
+#search:focus{border-color:var(--primary);box-shadow:0 0 0 3px rgba(255,153,0,.2)}
+.sp{flex:1}
+#adminBtn{display:flex;align-items:center;gap:6px;padding:8px 14px;border-radius:20px;color:var(--fg2);font-weight:600;font-size:.9rem}
+#adminBtn:hover{background:var(--sel)}
+#adminBtn.on{background:var(--sel);color:var(--accent)}
+
+aside{padding:14px 8px;background:var(--panel);border-right:1px solid var(--line);overflow:auto;display:flex;flex-direction:column}
+.upload{margin:4px 8px 14px;display:flex;gap:8px;align-items:center;justify-content:center;padding:12px 20px;border-radius:26px;background:var(--primary);color:#fff;font-family:Fredoka,sans-serif;font-weight:500;font-size:1.05rem}
+.upload:hover{filter:brightness(1.06)}
+.nav{display:flex;align-items:center;gap:14px;width:100%;padding:11px 20px;border-radius:0 26px 26px 0;text-align:left;font-size:1rem;color:var(--fg)}
+.nav:hover{background:var(--bg)}
+.nav.active{background:var(--sel);color:var(--accent);font-weight:600}
+.foot{margin-top:auto;padding:18px 20px 4px;font-size:.78rem;color:var(--fg2)}
+
+main{overflow:auto;padding:0 20px 90px;position:relative}
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);display:flex;align-items:center;gap:6px;min-height:58px}
+.bar h2{margin:0;font-weight:500;font-size:1.3rem}
+.bar.sel{background:var(--sel);padding:0 12px;border-radius:12px;margin-top:6px}
+.ib{display:inline-flex;align-items:center;gap:6px;padding:8px 12px;border-radius:20px;font-weight:600;font-size:.92rem}
+.ib:hover{background:rgba(255,153,0,.15)}
+.ib.danger{color:var(--danger)}
+.day{margin:18px 0 8px;font-size:1rem;font-weight:500;color:var(--fg2)}
+.row{display:flex;flex-wrap:wrap;gap:4px}
+.row::after{content:"";flex-grow:1e4}
+.tile{position:relative;height:200px;flex-grow:calc(var(--ar)*100);width:calc(var(--ar)*200px);background:var(--tile);cursor:pointer;overflow:hidden;border-radius:3px}
+.tile img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .15s}
+.tile:hover img{transform:scale(1.02)}
+.chk{position:absolute;top:8px;left:8px;width:26px;height:26px;border-radius:50%;border:2px solid #fff;background:rgba(0,0,0,.28);color:#fff;display:none;align-items:center;justify-content:center}
+.chk svg{width:16px;height:16px}
+.isadmin .tile:hover .chk,.selecting .tile .chk{display:flex}
+.tile.on .chk{display:flex;background:var(--primary);border-color:var(--primary)}
+.tile.on img{transform:scale(.88);border-radius:8px}
+.tile .fav{position:absolute;bottom:8px;left:8px;color:#fff;filter:drop-shadow(0 0 3px rgba(0,0,0,.7))}
+.tile .fav svg{width:18px;height:18px}
+.empty{text-align:center;color:var(--fg2);margin:14vh 0}
+.empty svg{width:64px;height:64px;color:var(--secondary)}
+.empty p{margin:10px 0 0}
+.albums{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:16px;margin-top:8px}
+.album{cursor:pointer}
+.album .cover{aspect-ratio:1;border-radius:6px;background:var(--tile) center/cover;display:flex;align-items:center;justify-content:center;color:var(--primary)}
+.album .cover svg{width:56px;height:56px}
+.album b{display:block;margin-top:6px;font-family:Fredoka,sans-serif;font-weight:500}
+.album small{color:var(--fg2)}
+.note{color:var(--fg2);margin:0 0 4px;font-size:.92rem}
+
+#drop{position:fixed;inset:0;background:rgba(255,153,0,.16);border:4px dashed var(--primary);z-index:50;display:flex;align-items:center;justify-content:center;font:500 1.7rem Fredoka,sans-serif;color:var(--accent);pointer-events:none}
+#prog{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#2b2118;color:#fff;padding:12px 18px;border-radius:8px;z-index:60;min-width:270px;font-size:.9rem}
+#prog .t{height:4px;background:#5a4a38;border-radius:2px;margin-top:8px;overflow:hidden}
+#prog .t i{display:block;height:100%;background:var(--secondary);width:0;transition:width .2s}
+#toast{position:fixed;bottom:24px;right:24px;max-width:min(520px,calc(100vw - 48px));background:#2b2118;color:#fff;padding:12px 18px;border-radius:8px;z-index:70;font-size:.9rem}
+
+#lb{position:fixed;inset:0;background:rgba(20,14,8,.99);z-index:40;display:flex;flex-direction:column;color:#fff}
+#lb .top{display:flex;align-items:center;gap:4px;padding:10px 14px}
+#lb .ib:hover{background:rgba(255,255,255,.15)}
+#lb .stage{flex:1;display:flex;align-items:center;justify-content:center;min-height:0;position:relative}
+#lb .stage img{max-width:100%;max-height:100%;object-fit:contain}
+#lb .nv{position:absolute;top:50%;transform:translateY(-50%);color:#fff;padding:12px;border-radius:50%;background:rgba(255,255,255,.1)}
+#lb .nv svg{width:30px;height:30px}
+#lb .nv:hover{background:rgba(255,255,255,.25)}
+#lb .prev{left:12px}#lb .next{right:12px}
+#lb .meta{text-align:center;padding:8px;font-size:.85rem;color:#cbbfae}
+
+dialog{border:0;border-radius:14px;padding:22px;min-width:310px;max-width:92vw;background:var(--panel);color:var(--fg)}
+dialog::backdrop{background:rgba(30,20,10,.5)}
+dialog h3{margin:0 0 12px;font-weight:500;font-size:1.25rem}
+dialog .opt{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:10px 12px;border-radius:8px}
+dialog .opt:hover{background:var(--sel)}
+dialog input{width:100%;padding:10px 12px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--fg);font:inherit;margin-bottom:6px}
+dialog input:focus{outline:none;border-color:var(--primary)}
+dialog .actions{display:flex;justify-content:flex-end;gap:8px;margin-top:14px}
+dialog .err{color:var(--danger);font-size:.88rem;margin:6px 0 0}
+dialog .hint{color:var(--fg2);font-size:.88rem;margin:0 0 10px}
+.btn{padding:9px 20px;border-radius:22px;border:1px solid var(--line);font-weight:700}
+.btn.primary{background:var(--primary);color:#fff;border-color:var(--primary)}
+.btn:disabled{opacity:.6;cursor:default}
+
+@media (max-width:760px){
+ #app{grid-template-columns:1fr}
+ header{grid-column:1}
+ .logo{width:auto}
+ #menuBtn{display:block}
+ #adminBtn span{display:none}
+ aside{position:fixed;top:62px;bottom:0;left:0;width:260px;z-index:20;transform:translateX(-100%);transition:transform .2s}
+ aside.open{transform:none;box-shadow:2px 0 14px rgba(0,0,0,.25)}
+ .tile{height:120px;width:calc(var(--ar)*120px)}
+ main{padding:0 8px 90px}
+}
+</style>
+</head>
+<body>
+
+<div id="app">
+  <header>
+    <button id="menuBtn" aria-label="Menu"></button>
+    <div class="logo"><i id="logoMark"></i>JKH Photos</div>
+    <input id="search" placeholder="Search by file name" autocomplete="off">
+    <div class="sp"></div>
+    <button id="adminBtn"><span id="adminIco"></span><span id="adminTxt">Admin</span></button>
+  </header>
+  <aside id="side">
+    <button class="upload admin-only hidden" id="uploadBtn"></button>
+    <button class="nav" data-view="photos"></button>
+    <button class="nav" data-view="favorites"></button>
+    <button class="nav" data-view="albums"></button>
+    <button class="nav admin-only hidden" data-view="trash"></button>
+    <div class="foot">© 5786 Jewish Kids Hub</div>
+  </aside>
+  <main id="main"><div class="empty"><p>Loading…</p></div></main>
+</div>
+
+<input type="file" id="file" accept="image/jpeg,image/png,image/webp,image/gif,image/avif" multiple hidden>
+<div id="drop" class="hidden">Drop photos to upload</div>
+<div id="prog" class="hidden"><span id="progT"></span><div class="t"><i id="progB"></i></div></div>
+<div id="toast" class="hidden"></div>
+
+<div id="lb" class="hidden">
+  <div class="top">
+    <button class="ib" id="lbClose" title="Close (Esc)"></button>
+    <div class="sp"></div>
+    <button class="ib admin-only hidden" id="lbFav" title="Favorite (F)"></button>
+    <button class="ib admin-only hidden" id="lbAlbum" title="Add to album"></button>
+    <button class="ib" id="lbDl" title="Download"></button>
+    <button class="ib admin-only hidden" id="lbTrash" title="Move to trash"></button>
+  </div>
+  <div class="stage">
+    <button class="nv prev" id="lbPrev" aria-label="Previous"></button>
+    <img id="lbImg" alt="">
+    <button class="nv next" id="lbNext" aria-label="Next"></button>
+  </div>
+  <div class="meta" id="lbMeta"></div>
+</div>
+
+<dialog id="dlg"></dialog>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import { getDatabase, ref, onValue, push, update } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js";
+
+/* ---------- config ---------- */
+const firebaseConfig = {
+  apiKey: "AIzaSyBR3A8idN3M-3a3uZnqw2Ttd8G2KPPyOv8",
+  authDomain: "chores-1a540.firebaseapp.com",
+  databaseURL: "https://chores-1a540-default-rtdb.firebaseio.com",
+  projectId: "chores-1a540",
+  storageBucket: "chores-1a540.firebasestorage.app",
+  messagingSenderId: "577835903732",
+  appId: "1:577835903732:web:a429624d82c197a7d90ca1",
+  measurementId: "G-NBWHBVVEW2"
+};
+const OWNER = "JewishKidsHub", REPO = "Assets", BRANCH = "main";
+const CDN = "https://assets.jewishkidshub.com/";
+const API = `https://api.github.com/repos/${OWNER}/${REPO}`;
+const ROOT = "photoLibrary";            // Realtime Database node
+const TRASH_DAYS = 30;
+
+const db = getDatabase(initializeApp(firebaseConfig));
+
+/* ---------- icons ---------- */
+const P = {
+  menu: "M3 18h18v-2H3v2zm0-5h18v-2H3v2zm0-7v2h18V6H3z",
+  close: "M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z",
+  star: "M22 9.24l-7.19-.62L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21 12 17.27 18.18 21l-1.63-7.03L22 9.24zM12 15.4l-3.76 2.27 1-4.28-3.32-2.88 4.38-.38L12 6.1l1.71 4.04 4.38.38-3.32 2.88 1 4.28L12 15.4z",
+  starOn: "M12 17.27 18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z",
+  photo: "M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z",
+  folder: "M10 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-8l-2-2z",
+  trash: "M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z",
+  down: "M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z",
+  plus: "M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z",
+  check: "M9 16.17 4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z",
+  lock: "M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zM9 8V6c0-1.66 1.34-3 3-3s3 1.34 3 3v2H9z",
+  left: "M15.41 7.41 14 6l-6 6 6 6 1.41-1.41L10.83 12z",
+  right: "M10 6 8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z",
+  restore: "M13 3a9 9 0 0 0-9 9H1l3.89 3.89.07.14L9 12H6c0-3.87 3.13-7 7-7s7 3.13 7 7-3.13 7-7 7c-1.93 0-3.68-.79-4.94-2.06l-1.42 1.42A8.954 8.954 0 0 0 13 21a9 9 0 0 0 0-18z"
+};
+const ic = n => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${P[n]}"/></svg>`;
+
+/* ---------- utils ---------- */
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const lsGet = k => { try { return localStorage.getItem(k); } catch { return null; } };
+const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch {} };
+const lsDel = k => { try { localStorage.removeItem(k); } catch {} };
+let toastT;
+function toast(m) { const t = $("#toast"); t.textContent = m; t.classList.remove("hidden"); clearTimeout(toastT); toastT = setTimeout(() => t.classList.add("hidden"), 4500); }
+const friendly = e => /PERMISSION_DENIED/i.test(e?.message || "") ? "Not allowed. Check the upload code and the database rules." : (e?.message || "Something went wrong");
+
+/* ---------- state ---------- */
+let items = [], albums = [], view = "photos", q = "";
+let selected = new Set(), lbList = [], lbIdx = -1, loaded = false;
+let code = lsGet("jkhPhotosCode") || "", admin = false, purging = false;
+const localThumb = {};
+const byId = id => items.find(p => p.id === id);
+
+/* ---------- static icons ---------- */
+$("#menuBtn").innerHTML = ic("menu"); $("#logoMark").innerHTML = ic("photo");
+$("#uploadBtn").innerHTML = ic("plus") + "Upload";
+const navs = { photos: ["photo", "Photos"], favorites: ["star", "Favorites"], albums: ["folder", "Albums"], trash: ["trash", "Trash"] };
+document.querySelectorAll(".nav").forEach(b => { const [i, t] = navs[b.dataset.view]; b.innerHTML = ic(i) + t; });
+$("#lbClose").innerHTML = ic("close"); $("#lbAlbum").innerHTML = ic("folder"); $("#lbDl").innerHTML = ic("down");
+$("#lbPrev").innerHTML = ic("left"); $("#lbNext").innerHTML = ic("right");
+
+/* ---------- admin (upload code) ---------- */
+async function verify(c) {
+  try {
+    const r = await fetch(API, { headers: { Authorization: `Bearer ${c}`, Accept: "application/vnd.github+json" } });
+    if (!r.ok) return false;
+    const j = await r.json();
+    return j.permissions ? j.permissions.push !== false : true;
+  } catch { return false; }
+}
+function applyAdmin() {
+  document.querySelectorAll(".admin-only").forEach(e => e.classList.toggle("hidden", !admin));
+  $("#app").classList.toggle("isadmin", admin);
+  $("#adminBtn").classList.toggle("on", admin);
+  $("#adminIco").innerHTML = ic("lock");
+  $("#adminTxt").textContent = admin ? "Lock" : "Admin";
+  if (!admin && view === "trash") view = "photos";
+  selected.clear();
+}
+$("#adminBtn").onclick = () => {
+  if (admin) { admin = false; code = ""; lsDel("jkhPhotosCode"); applyAdmin(); render(); if (lbIdx >= 0) lbRefresh(); return toast("Locked"); }
+  modal("Admin", `<p class="hint">Enter the upload code to add and manage photos.</p><input name="c" type="password" placeholder="Upload code" autocomplete="off" required>`, {
+    ok: "Unlock",
+    onOk: async f => {
+      const c = String(f.get("c")).trim();
+      if (!(await verify(c))) throw new Error("That code didn't work.");
+      code = c; lsSet("jkhPhotosCode", c); admin = true; applyAdmin(); render(); purgeOld(); toast("Admin unlocked");
+    }
+  });
+};
+if (code) verify(code).then(ok => { if (ok) { admin = true; applyAdmin(); render(); purgeOld(); } else { code = ""; lsDel("jkhPhotosCode"); } });
+applyAdmin();
+
+/* ---------- data ---------- */
+onValue(ref(db, ROOT), snap => {
+  const v = snap.val() || {};
+  items = Object.entries(v.items || {}).map(([id, p]) => ({ id, ...p, albumIds: Object.keys(p.albums || {}) })).sort((a, b) => b.takenAt - a.takenAt);
+  albums = Object.entries(v.albums || {}).map(([id, a]) => ({ id, ...a })).sort((a, b) => b.createdAt - a.createdAt);
+  loaded = true; render(); if (lbIdx >= 0) lbRefresh(); if (admin) purgeOld();
+}, e => { $("#main").innerHTML = `<div class="empty"><p>Couldn't load photos. ${esc(friendly(e))}</p></div>`; });
+
+async function dbWrite(updates) { updates.photoLibraryKey = code; await update(ref(db), updates); }
+const ip = (id, k) => `${ROOT}/items/${id}/${k}`;
+
+/* ---------- file storage (upload code) ---------- */
+async function gh(path, opts = {}) {
+  const r = await fetch(API + path, { ...opts, headers: { Authorization: `Bearer ${code}`, Accept: "application/vnd.github+json", "Content-Type": "application/json" } });
+  if (!r.ok) { const e = new Error(`Request failed (${r.status})`); e.status = r.status; throw e; }
+  return r.status === 204 ? null : r.json();
+}
+const toB64 = blob => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result.split(",")[1]); r.onerror = rej; r.readAsDataURL(blob); });
+
+async function commitChanges(adds, dels, message) {
+  const entries = []; let idx = 0;
+  await Promise.all(Array.from({ length: 3 }, async () => {
+    while (idx < adds.length) {
+      const a = adds[idx++];
+      const r = await gh("/git/blobs", { method: "POST", body: JSON.stringify({ content: await toB64(a.blob), encoding: "base64" }) });
+      entries.push({ path: a.path, mode: "100644", type: "blob", sha: r.sha });
+    }
+  }));
+  dels.forEach(p => entries.push({ path: p, mode: "100644", type: "blob", sha: null }));
+  let last;
+  for (let i = 0; i < 5; i++) {
+    try {
+      const head = await gh(`/git/ref/heads/${BRANCH}`);
+      const base = await gh(`/git/commits/${head.object.sha}`);
+      const tree = await gh("/git/trees", { method: "POST", body: JSON.stringify({ base_tree: base.tree.sha, tree: entries }) });
+      const c = await gh("/git/commits", { method: "POST", body: JSON.stringify({ message, tree: tree.sha, parents: [head.object.sha] }) });
+      await gh(`/git/refs/heads/${BRANCH}`, { method: "PATCH", body: JSON.stringify({ sha: c.sha }) });
+      return;
+    } catch (e) { last = e; if (e.status !== 422 && e.status !== 409) throw e; await sleep(800 * (i + 1)); }
+  }
+  throw last;
+}
+
+/* ---------- views ---------- */
+const thumbSrc = p => localThumb[p.id] || CDN + p.thumb;
+window.imgRetry = img => {
+  const n = +img.dataset.r || 0; if (n >= 12) return;
+  const base = img.dataset.src; if (!base || base.startsWith("blob:")) return;
+  setTimeout(() => { img.dataset.r = n + 1; img.src = base + (base.includes("?") ? "&" : "?") + "r=" + (n + 1); }, 5000);
+};
+
+function visible() {
+  let l = items.filter(p => view === "trash" ? p.trashed : !p.trashed);
+  if (view === "favorites") l = l.filter(p => p.fav);
+  if (view.startsWith("album:")) { const id = view.slice(6); l = l.filter(p => p.albumIds.includes(id)); }
+  if (q) l = l.filter(p => (p.name || "").toLowerCase().includes(q));
+  return l;
+}
+
+function render() {
+  document.querySelectorAll(".nav").forEach(b => b.classList.toggle("active", b.dataset.view === view || (b.dataset.view === "albums" && view.startsWith("album:"))));
+  const main = $("#main");
+  if (!loaded) return;
+  selected = new Set([...selected].filter(id => byId(id)));
+  const selecting = selected.size > 0;
+  let html = "";
+
+  if (selecting) {
+    html += `<div class="bar sel"><button class="ib" data-act="clearSel">${ic("close")}</button><b>${selected.size} selected</b><span class="sp"></span>`;
+    if (view === "trash") html += `<button class="ib" data-act="restoreSel">${ic("restore")}Restore</button><button class="ib danger" data-act="deleteSel">Delete forever</button>`;
+    else html += `<button class="ib" data-act="favSel">${ic("star")}Favorite</button><button class="ib" data-act="albumSel">${ic("folder")}Add to album</button>` +
+      (view.startsWith("album:") ? `<button class="ib" data-act="removeFromAlbum">Remove from album</button>` : "") +
+      `<button class="ib" data-act="trashSel">${ic("trash")}Trash</button>`;
+    html += `</div>`;
+  } else {
+    const titles = { photos: "Photos", favorites: "Favorites", albums: "Albums", trash: "Trash" };
+    let title = titles[view] || "";
+    if (view.startsWith("album:")) title = esc(albums.find(a => a.id === view.slice(6))?.name || "Album");
+    html += `<div class="bar"><h2>${title}</h2><span class="sp"></span>`;
+    if (admin) {
+      if (view === "trash" && visible().length) html += `<button class="ib danger" data-act="emptyTrash">Empty trash</button>`;
+      if (view === "albums") html += `<button class="ib" data-act="newAlbum">${ic("plus")}New album</button>`;
+      if (view.startsWith("album:")) html += `<button class="ib" data-act="renameAlbum">Rename</button><button class="ib danger" data-act="deleteAlbum">Delete album</button>`;
+    }
+    html += `</div>`;
+  }
+  if (view === "trash") html += `<p class="note">Items in the trash are deleted forever after ${TRASH_DAYS} days.</p>`;
+
+  if (view === "albums") {
+    html += `<div class="albums">` + albums.map(a => {
+      const ps = items.filter(p => !p.trashed && p.albumIds.includes(a.id));
+      const cover = ps[0] ? thumbSrc(ps[0]) : "";
+      return `<div class="album" data-album="${a.id}"><div class="cover" ${cover ? `style="background-image:url('${cover}')"` : ""}>${cover ? "" : ic("folder")}</div><b>${esc(a.name)}</b><small>${ps.length} item${ps.length === 1 ? "" : "s"}</small></div>`;
+    }).join("") + `</div>`;
+    if (!albums.length) html += `<div class="empty">${ic("folder")}<p>No albums yet.</p></div>`;
+    main.innerHTML = html; return;
+  }
+
+  const list = visible();
+  if (!list.length) {
+    const msg = view === "trash" ? "The trash is empty." : q ? "No matches." : view === "favorites" ? "No favorites yet." : admin ? "No photos yet. Drag some in or press Upload." : "No photos yet.";
+    main.innerHTML = html + `<div class="empty">${ic(view === "trash" ? "trash" : "photo")}<p>${msg}</p></div>`; return;
+  }
+
+  const groups = new Map();
+  for (const p of list) {
+    const k = new Date(p.takenAt).toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric", year: "numeric" });
+    if (!groups.has(k)) groups.set(k, []);
+    groups.get(k).push(p);
+  }
+  html += `<div class="${selecting ? "selecting" : ""}">`;
+  for (const [k, ps] of groups) {
+    html += `<div class="day">${k}</div><div class="row">` + ps.map(p => {
+      const s = thumbSrc(p);
+      return `<div class="tile ${selected.has(p.id) ? "on" : ""}" data-id="${p.id}" style="--ar:${((p.w / p.h) || 1).toFixed(3)}">
+        <img loading="lazy" src="${s}" data-src="${s}" alt="${esc(p.name)}" onerror="imgRetry(this)">
+        ${admin ? `<div class="chk" data-chk="${p.id}">${ic("check")}</div>` : ""}${p.fav ? `<div class="fav">${ic("starOn")}</div>` : ""}</div>`;
+    }).join("") + `</div>`;
+  }
+  main.innerHTML = html + `</div>`;
+}
+
+/* ---------- events ---------- */
+document.querySelectorAll(".nav").forEach(b => b.onclick = () => setView(b.dataset.view));
+function setView(v) { view = v; selected.clear(); $("#side").classList.remove("open"); $("#main").scrollTop = 0; render(); }
+$("#menuBtn").onclick = () => $("#side").classList.toggle("open");
+$("#search").oninput = e => { q = e.target.value.trim().toLowerCase(); if (view === "albums") view = "photos"; render(); };
+$("#uploadBtn").onclick = () => $("#file").click();
+$("#file").onchange = e => { uploadFiles(e.target.files); e.target.value = ""; };
+
+$("#main").onclick = e => {
+  const act = e.target.closest("[data-act]")?.dataset.act;
+  if (act) return run(actions[act]);
+  const al = e.target.closest("[data-album]"); if (al) return setView("album:" + al.dataset.album);
+  const chk = e.target.closest("[data-chk]"); if (chk) return toggleSel(chk.dataset.chk);
+  const tile = e.target.closest(".tile"); if (!tile) return;
+  if (selected.size) toggleSel(tile.dataset.id); else openLb(tile.dataset.id);
+};
+function toggleSel(id) { if (!admin) return; selected.has(id) ? selected.delete(id) : selected.add(id); render(); }
+async function run(fn) { if (!admin) return; try { await fn(); } catch (e) { console.error(e); toast(friendly(e)); } }
+
+const selItems = () => [...selected].map(byId).filter(Boolean);
+async function setSel(fn) { const u = {}; selItems().forEach(p => fn(u, p)); await dbWrite(u); selected.clear(); render(); }
+
+async function hardDelete(list) {
+  const paths = list.flatMap(p => [p.orig, p.thumb, p.view].filter(Boolean));
+  try { await commitChanges([], paths, `Remove ${list.length} photo${list.length === 1 ? "" : "s"}`); }
+  catch (e) { if (e.status !== 422) throw e; }          // files already gone: still clear the records
+  const u = {}; list.forEach(p => u[`${ROOT}/items/${p.id}`] = null); await dbWrite(u);
+}
+async function purgeOld() {
+  if (purging || !admin) return;
+  const cutoff = Date.now() - TRASH_DAYS * 864e5;
+  const old = items.filter(p => p.trashed && p.trashedAt && p.trashedAt < cutoff);
+  if (!old.length) return;
+  purging = true; try { await hardDelete(old); } catch (e) { console.error(e); } purging = false;
+}
+
+const actions = {
+  clearSel() { selected.clear(); render(); },
+  async favSel() { const all = selItems().every(p => p.fav); await setSel((u, p) => u[ip(p.id, "fav")] = all ? null : true); },
+  async trashSel() { const n = selected.size; await setSel((u, p) => { u[ip(p.id, "trashed")] = true; u[ip(p.id, "trashedAt")] = Date.now(); }); toast(`${n} moved to trash`); },
+  async restoreSel() { await setSel((u, p) => { u[ip(p.id, "trashed")] = null; u[ip(p.id, "trashedAt")] = null; }); },
+  async deleteSel() {
+    if (!confirm(`Permanently delete ${selected.size} item(s)? This can't be undone.`)) return;
+    const l = selItems(); selected.clear(); await hardDelete(l); toast("Deleted");
+  },
+  async emptyTrash() {
+    const l = items.filter(p => p.trashed);
+    if (!confirm(`Permanently delete ${l.length} item(s)? This can't be undone.`)) return;
+    await hardDelete(l); toast("Trash emptied");
+  },
+  async removeFromAlbum() { const id = view.slice(6); await setSel((u, p) => u[ip(p.id, `albums/${id}`)] = null); },
+  albumSel() { pickAlbum(selItems().map(p => p.id)); },
+  newAlbum() { askName("New album", "", async name => { await dbWrite({ [`${ROOT}/albums/${push(ref(db, `${ROOT}/albums`)).key}`]: { name, createdAt: Date.now() } }); }); },
+  renameAlbum() { const id = view.slice(6); askName("Rename album", albums.find(a => a.id === id)?.name || "", name => dbWrite({ [`${ROOT}/albums/${id}/name`]: name })); },
+  async deleteAlbum() {
+    const id = view.slice(6); if (!confirm("Delete this album? The photos stay in your library.")) return;
+    const u = { [`${ROOT}/albums/${id}`]: null };
+    items.filter(p => p.albumIds.includes(id)).forEach(p => u[ip(p.id, `albums/${id}`)] = null);
+    await dbWrite(u); setView("albums");
+  }
+};
+
+/* ---------- dialogs ---------- */
+const dlg = $("#dlg");
+function modal(title, body, { ok = "Save", onOk }) {
+  dlg.onclick = null; dlg.onclose = null;
+  dlg.innerHTML = `<form><h3>${title}</h3>${body}<p class="err hidden"></p><div class="actions"><button type="button" class="btn" data-x>Cancel</button><button class="btn primary">${ok}</button></div></form>`;
+  const f = dlg.querySelector("form"), err = f.querySelector(".err"), btn = f.querySelector(".primary");
+  f.onsubmit = async e => {
+    e.preventDefault(); btn.disabled = true; err.classList.add("hidden");
+    try { await onOk(new FormData(f)); dlg.close(); }
+    catch (x) { err.textContent = friendly(x); err.classList.remove("hidden"); }
+    btn.disabled = false;
+  };
+  f.querySelector("[data-x]").onclick = () => dlg.close();
+  dlg.showModal(); f.querySelector("input")?.focus();
+}
+function askName(title, val, cb) {
+  modal(title, `<input name="n" value="${esc(val)}" placeholder="Name" maxlength="80" required>`, { onOk: f => cb(String(f.get("n")).trim()) });
+}
+function pickAlbum(ids) {
+  dlg.onclose = null;
+  dlg.innerHTML = `<h3>Add to album</h3><button class="opt" data-new>${ic("plus")}New album</button>` +
+    albums.map(a => `<button class="opt" data-a="${a.id}">${ic("folder")}${esc(a.name)}</button>`).join("") +
+    `<div class="actions"><button class="btn" data-close>Cancel</button></div>`;
+  dlg.onclick = async e => {
+    const t = e.target.closest("button"); if (!t) return;
+    if (t.matches("[data-close]")) return dlg.close();
+    if (t.matches("[data-new]")) {
+      dlg.close();
+      return askName("New album", "", async name => {
+        const id = push(ref(db, `${ROOT}/albums`)).key;
+        await dbWrite({ [`${ROOT}/albums/${id}`]: { name, createdAt: Date.now() } }); await addToAlbum(ids, id, name);
+      });
+    }
+    if (t.dataset.a) { dlg.close(); run(() => addToAlbum(ids, t.dataset.a, albums.find(a => a.id === t.dataset.a)?.name)); }
+  };
+  dlg.showModal();
+}
+async function addToAlbum(ids, aid, name) {
+  const u = {}; ids.forEach(id => u[ip(id, `albums/${aid}`)] = true); await dbWrite(u);
+  selected.clear(); render(); toast(`Added to ${name || "album"}`);
+}
+
+/* ---------- upload ---------- */
+window.addEventListener("dragover", e => { e.preventDefault(); if (admin) $("#drop").classList.remove("hidden"); });
+window.addEventListener("dragleave", e => { if (!e.relatedTarget) $("#drop").classList.add("hidden"); });
+window.addEventListener("drop", e => { e.preventDefault(); $("#drop").classList.add("hidden"); if (admin && e.dataTransfer.files.length) uploadFiles(e.dataTransfer.files); });
+
+function scaled(bmp, max, quality) {
+  const s = Math.min(1, max / Math.max(bmp.width, bmp.height));
+  const c = document.createElement("canvas"); c.width = Math.max(1, Math.round(bmp.width * s)); c.height = Math.max(1, Math.round(bmp.height * s));
+  const x = c.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, c.width, c.height); x.drawImage(bmp, 0, 0, c.width, c.height);
+  return new Promise(r => c.toBlob(r, "image/jpeg", quality));
+}
+async function prepare(file) {
+  const bmp = await createImageBitmap(file, { imageOrientation: "from-image" });
+  const w = bmp.width, h = bmp.height;
+  const thumb = await scaled(bmp, 480, .82);
+  const view = file.type !== "image/gif" && Math.max(w, h) > 1800 ? await scaled(bmp, 1800, .86) : null;
+  bmp.close();
+  const id = push(ref(db, `${ROOT}/items`)).key;
+  const base = `photos/${id}/`, safe = (file.name.replace(/[^\w.\-]+/g, "_").slice(-80)) || "photo.jpg";
+  localThumb[id] = URL.createObjectURL(thumb);
+  const adds = [{ path: base + safe, blob: file }, { path: base + "thumb.jpg", blob: thumb }];
+  const meta = { name: file.name, orig: base + safe, thumb: base + "thumb.jpg", w, h, size: file.size, takenAt: file.lastModified || Date.now(), createdAt: Date.now() };
+  if (view) { adds.push({ path: base + "view.jpg", blob: view }); meta.view = base + "view.jpg"; }
+  return { id, meta, adds };
+}
+async function uploadFiles(list) {
+  if (!admin) return toast("Enter the admin code to upload");
+  const files = [...list].filter(f => /^image\/(jpeg|png|webp|gif|avif|bmp)$/.test(f.type));
+  if (!files.length) return toast("No supported photos found. JPG, PNG, WebP and GIF work; iPhone HEIC doesn't.");
+  const failed = []; let done = 0, stop = false;
+  const paint = () => { const n = done + failed.length; $("#progT").textContent = `Uploading ${n} of ${files.length}`; $("#progB").style.width = (n / files.length * 100) + "%"; };
+  $("#prog").classList.remove("hidden"); paint();
+  for (let i = 0; i < files.length && !stop; i += 6) {
+    const prepared = [];
+    for (const f of files.slice(i, i + 6)) { try { prepared.push(await prepare(f)); } catch (e) { console.error(e); failed.push(f.name); } }
+    if (!prepared.length) { paint(); continue; }
+    try {
+      await commitChanges(prepared.flatMap(p => p.adds), [], `Add ${prepared.length} photo${prepared.length === 1 ? "" : "s"}`);
+      const u = {}; prepared.forEach(p => u[`${ROOT}/items/${p.id}`] = p.meta); await dbWrite(u);
+      done += prepared.length;
+    } catch (e) {
+      console.error(e); failed.push(...prepared.map(p => p.meta.name));
+      if (e.status === 401 || e.status === 403) { toast("The upload code was not accepted"); stop = true; }
+      else if (/PERMISSION_DENIED/.test(e.message)) { toast(friendly(e)); stop = true; }
+    }
+    paint();
+  }
+  $("#prog").classList.add("hidden");
+  if (!stop) toast(failed.length ? `Uploaded ${done}. Couldn't upload: ${failed.slice(0, 3).join(", ")}${failed.length > 3 ? "…" : ""}` : `Uploaded ${done} photo${done === 1 ? "" : "s"}. They can take a minute to appear.`);
+}
+
+/* ---------- lightbox ---------- */
+function openLb(id) { lbList = visible().map(p => p.id); lbIdx = lbList.indexOf(id); $("#lb").classList.remove("hidden"); lbRefresh(); }
+function closeLb() { lbIdx = -1; $("#lb").classList.add("hidden"); $("#lbImg").src = ""; $("#lbImg").dataset.id = ""; }
+function lbRefresh() {
+  lbList = lbList.filter(id => byId(id));
+  if (!lbList.length) return closeLb();
+  lbIdx = Math.max(0, Math.min(lbIdx, lbList.length - 1));
+  const p = byId(lbList[lbIdx]), img = $("#lbImg");
+  if (img.dataset.id !== p.id) {
+    img.dataset.id = p.id; img.src = thumbSrc(p);
+    const full = new Image(), src = CDN + (p.view || p.orig);
+    full.onload = () => { if (img.dataset.id === p.id) img.src = src; }; full.src = src;
+  }
+  $("#lbFav").innerHTML = ic(p.fav ? "starOn" : "star");
+  $("#lbTrash").innerHTML = ic(p.trashed ? "restore" : "trash");
+  $("#lbTrash").title = p.trashed ? "Restore" : "Move to trash";
+  $("#lbMeta").textContent = `${p.name} · ${new Date(p.takenAt).toLocaleString()} · ${p.w}×${p.h} · ${(p.size / 1048576).toFixed(2)} MB`;
+  $("#lbPrev").style.visibility = lbIdx > 0 ? "" : "hidden";
+  $("#lbNext").style.visibility = lbIdx < lbList.length - 1 ? "" : "hidden";
+}
+const lbMove = d => { const n = lbIdx + d; if (n >= 0 && n < lbList.length) { lbIdx = n; lbRefresh(); } };
+$("#lbClose").onclick = closeLb; $("#lbPrev").onclick = () => lbMove(-1); $("#lbNext").onclick = () => lbMove(1);
+$("#lbFav").onclick = () => run(() => { const p = byId(lbList[lbIdx]); return dbWrite({ [ip(p.id, "fav")]: p.fav ? null : true }); });
+$("#lbAlbum").onclick = () => admin && pickAlbum([lbList[lbIdx]]);
+$("#lbTrash").onclick = () => run(async () => {
+  const p = byId(lbList[lbIdx]);
+  await dbWrite(p.trashed ? { [ip(p.id, "trashed")]: null, [ip(p.id, "trashedAt")]: null } : { [ip(p.id, "trashed")]: true, [ip(p.id, "trashedAt")]: Date.now() });
+  if (!p.trashed) toast("Moved to trash");
+});
+$("#lbDl").onclick = async () => {
+  const p = byId(lbList[lbIdx]), url = CDN + p.orig;
+  try {
+    const blob = await (await fetch(url)).blob();
+    const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = p.name; a.click(); URL.revokeObjectURL(a.href);
+  } catch { window.open(url, "_blank"); }
+};
+window.addEventListener("keydown", e => {
+  if ($("#lb").classList.contains("hidden") || dlg.open) return;
+  if (e.key === "Escape") closeLb();
+  else if (e.key === "ArrowLeft") lbMove(-1);
+  else if (e.key === "ArrowRight") lbMove(1);
+  else if (admin && e.key.toLowerCase() === "f") $("#lbFav").click();
+  else if (admin && e.key === "Delete") $("#lbTrash").click();
+});
+</script>
+</body>
+</html>
