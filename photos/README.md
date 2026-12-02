@@ -1,29 +1,30 @@
 # My Cloud
 
-Your files, saved online. One folder of plain files, no build step.
+Your files, saved online. A folder of plain files, no build step.
 
-- **Files** are saved to the `JewishKidsHub/Assets` repo (in a `cloud/` folder) and opened from `assets.jewishkidshub.com`
-- **Data** (names, folders, stars, bin) lives in your Realtime Database under `myCloud`
-- **No sign-in.** The app opens with the upload code (the same one in `adminSecrets/uploadCode`). It's remembered on that device until you press **Lock**
+- **Files** are saved in a GitHub repo of yours (in a `cloud/` folder)
+- **Data** (names, folders, stars, bin) lives in the chores Realtime Database (`chores-1a540`) under `myCloud`. The chores data is not touched
+- **No sign-in.** The app opens with the upload code. It's remembered on that device until you press **Lock**
 - **Limit:** 10 GB in total, 50 MB per file. Change `quotaGB` and `maxFileMB` in `config.js`
 
-## Put it online
+## Set it up (once)
 
-1. Put this whole folder in a GitHub repo and turn on **Settings → Pages → Deploy from a branch → main / (root)**.
-2. Firebase Console → Realtime Database → **Rules**. Add the two nodes from `database.rules.json` next to your existing rules (don't replace the whole file), then **Publish**.
-3. Open the site, enter the upload code, and upload.
+1. **GitHub repo.** Make a new **public** repo (for example `my-cloud-files`). Put its owner and name in `config.js` (`github`).
+2. **Upload code.** On GitHub go to Settings → Developer settings → Personal access tokens → Fine-grained tokens → Generate new token. Pick **only that repo** and set **Contents: Read and write**. Copy the token.
+3. **Save the code.** Firebase Console → `chores-1a540` → Realtime Database → Data. Add a node `cloudSecrets` with a child `uploadCode` whose value is the token.
+4. **Rules.** Realtime Database → Rules. Add the three nodes from `database.rules.json` next to your existing rules (don't replace the whole file), then Publish.
+5. **Put the app online.** Put this folder in any GitHub repo (or Netlify, like the chores app). The app is just these files.
 
-If you make a new upload code, update `adminSecrets/uploadCode`. The new code works straight away and old devices are locked out.
+Open it, enter the token as the code, and upload. To change the code later, make a new token and update `cloudSecrets/uploadCode`. The new one works straight away and old devices are locked out.
 
 ## Good to know
 
-- **Size.** GitHub recommends keeping a repo under about 5 GB, and a repo that is published as a website (Pages) can only publish 1 GB. If `assets.jewishkidshub.com` is published through Pages, the cloud files should go in their own repo instead. Change `github` and `cdn` in `config.js` to match.
-- **Privacy.** Without sign-in, anyone who has a file's exact link can open it, and the file names are readable in the database. Links can't be guessed, but treat this as unlisted, not secret. Don't put anything sensitive here.
+- **Privacy.** Without sign-in, anyone who has a file's exact link can open it, and file names are readable in the database. Links can't be guessed, but treat this as unlisted, not secret. Don't put anything sensitive here.
+- **Size.** GitHub recommends keeping a repo under about 5 GB, so the 10 GB limit is past what GitHub is comfortable with. If the repo gets too big, start a second one.
 - **The 10 GB limit** is checked by the app when uploading, not enforced by the server.
-- New files open straight away on the device that uploaded them, and on other devices after the file site republishes (about a minute).
-- HTML, SVG and script files are saved with a plain extension so they can't run as pages. They keep their real name when downloaded.
+- HTML, SVG and script files are saved with a plain extension so they can't run as web pages. They keep their real name when downloaded.
 - Keep another copy of anything important.
-- Photos and videos get previews. Other files show an icon; PDFs, audio and video open in the viewer.
+- Photos and videos get previews. PDFs, audio and video open in the viewer. Other files show an icon.
 
 ## Test locally
 

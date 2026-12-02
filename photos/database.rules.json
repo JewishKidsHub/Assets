@@ -2,11 +2,15 @@
   "rules": {
     "myCloud": {
       ".read": true,
-      ".write": "newData.parent().child('myCloudKey').val() === root.child('adminSecrets/uploadCode').val()"
+      ".write": "newData.parent().child('myCloudKey').val() === root.child('cloudSecrets/uploadCode').val()"
     },
     "myCloudKey": {
       ".read": false,
-      ".write": "newData.val() === root.child('adminSecrets/uploadCode').val()"
+      ".write": "newData.val() === root.child('cloudSecrets/uploadCode').val()"
+    },
+    "cloudSecrets": {
+      ".read": false,
+      ".write": false
     }
   }
 }

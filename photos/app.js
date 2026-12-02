@@ -5,8 +5,9 @@ const $ = s => document.querySelector(s);
 const cfg = window.CLOUD_CONFIG || {};
 const GH = cfg.github || {};
 const QUOTA = (cfg.quotaGB || 10) * 1073741824, MAX = (cfg.maxFileMB || 50) * 1048576, TRASH_DAYS = 30;
-const CDN = (cfg.cdn || '').replace(/\/?$/, '/'), DIR = (cfg.folder || 'cloud').replace(/^\/+|\/+$/g, '');
-const API = `https://api.github.com/repos/${GH.owner}/${GH.repo}`, BRANCH = GH.branch || 'main';
+const BRANCH = GH.branch || 'main', DIR = (cfg.folder || 'cloud').replace(/^\/+|\/+$/g, '');
+const CDN = (cfg.cdn || `https://raw.githubusercontent.com/${GH.owner}/${GH.repo}/${BRANCH}/`).replace(/\/?$/, '/');
+const API = `https://api.github.com/repos/${GH.owner}/${GH.repo}`;
 const NODE = 'myCloud';
 
 /* ---------- icons ---------- */
@@ -362,7 +363,20 @@ function lbRefresh(force) {
   const kind = f.mime.startsWith('video/') ? 'video' : f.mime.startsWith('audio/') ? 'audio' : f.mime === 'application/pdf' ? 'pdf' : f.mime.startsWith('image/') && f.mime !== 'image/heic' && f.mime !== 'image/heif' ? 'img' : 'none';
   if (kind === 'none') { st.innerHTML = `<div class="big">${ic(iconOf(f))}<p>${esc(f.name)}</p><p class="mute">No preview for this kind of file.</p></div>`; return; }
   const u = urlOf(f.path);
-  st.innerHTML = kind === 'video' ? `<video src="${u}" controls autoplay playsinline></video>` : kind === 'audio' ? `<audio src="${u}" controls autoplay></audio>` : kind === 'pdf' ? `<iframe src="${u}" title="${esc(f.name)}"></iframe>` : `<img src="${u}" data-src="${u}" alt="${esc(f.name)}" onerror="imgRetry(this)">`;
+  if (kind === 'pdf') {                                  // GitHub labels PDFs as a generic download, so open it from a typed copy
+    st.innerHTML = `<div class="big"><p>Opening…</p></div>`;
+    fetch(u).then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(buf => {
+      if (st.dataset.id !== f.id) return;
+      st.innerHTML = `<iframe src="${URL.createObjectURL(new Blob([buf], { type: 'application/pdf' }))}" title="${esc(f.name)}"></iframe>`;
+    }).catch(() => { if (st.dataset.id === f.id) st.innerHTML = `<div class="big">${ic('file')}<p>${esc(f.name)}</p><p class="mute">Couldn't open this yet. If it was just uploaded, try again in a minute.</p></div>`; });
+    return;
+  }
+  st.innerHTML = kind === 'video' ? `<video src="${u}" controls autoplay playsinline></video>` : kind === 'audio' ? `<audio src="${u}" controls autoplay></audio>` : `<img src="${u}" data-src="${u}" alt="${esc(f.name)}" onerror="imgRetry(this)">`;
+  const m = st.firstElementChild;                        // if the browser won't play it as labelled, reopen it with the right type
+  if (kind !== 'img' && !u.startsWith('blob:')) m.onerror = () => {
+    m.onerror = null;
+    fetch(u).then(r => { if (!r.ok) throw 0; return r.blob(); }).then(b => { if (st.dataset.id === f.id) { m.src = URL.createObjectURL(new Blob([b], { type: f.mime })); m.play?.().catch(() => {}); } }).catch(() => {});
+  };
 }
 const cur = () => byId(lbList[lbIdx]);
 const lbMove = d => { const n = lbIdx + d; if (n >= 0 && n < lbList.length) { lbIdx = n; lbRefresh(); } };
@@ -425,7 +439,7 @@ function setUnlocked(on) {
 }
 const say = m => $('#authMsg').textContent = m;
 wire();
-const missing = !cfg.firebase?.databaseURL || !GH.owner || !GH.repo || !cfg.cdn;
+const missing = !cfg.firebase?.databaseURL || !GH.owner || !GH.repo || /^YOUR_/.test(GH.owner + GH.repo);
 if (missing) $('#setup').classList.remove('hidden');
 else {
   db = getDatabase(initializeApp(cfg.firebase));
